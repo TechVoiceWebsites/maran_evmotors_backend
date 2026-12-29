@@ -23,7 +23,16 @@ app.use(cors({
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
+
 app.use(express.json());
+
+// Home route (to verify backend is running on Vercel)
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Maran EV Motors Backend Running 🚀'
+  });
+});
 
 // Contact Section
 app.post('/api/contact', async (req, res) => {
@@ -92,7 +101,6 @@ app.post('/api/contact', async (req, res) => {
     console.log('CONTACT RESEND DATA:', data);
     console.log('CONTACT RESEND ERROR:', error);
 
-
     if (error) {
       return res.status(500).json({
         success: false,
@@ -115,7 +123,7 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-//Enquiry Form
+// Enquiry Form
 app.post('/api/enquiryForm', async (req, res) => {
   try {
     const {
@@ -145,7 +153,6 @@ app.post('/api/enquiryForm', async (req, res) => {
       to: ADMIN_EMAIL,
       replyTo: email?.trim() || undefined,
       subject: `New Vehicle Enquiry - ${vehicle}`,
-
       html: `
         <div style="
           font-family: Arial, sans-serif;
@@ -153,42 +160,33 @@ app.post('/api/enquiryForm', async (req, res) => {
           margin: 0 auto;
           padding: 20px;
         ">
-
           <h2 style="color:#1e3a8a;">
             New Vehicle Enquiry
           </h2>
-
           <hr />
-
           <p>
             <strong>Name:</strong>
             ${name}
           </p>
-
           <p>
             <strong>Phone:</strong>
             ${phone}
           </p>
-
           <p>
             <strong>Email:</strong>
             ${email || 'Not provided'}
           </p>
-
           <p>
             <strong>City:</strong>
             ${city}
           </p>
-
           <p>
             <strong>Vehicle:</strong>
             ${vehicle}
           </p>
-
           <p>
             <strong>Message:</strong>
           </p>
-
           <div style="
             background:#f3f4f6;
             padding:20px;
@@ -196,12 +194,11 @@ app.post('/api/enquiryForm', async (req, res) => {
           ">
             ${message || 'No message provided'}
           </div>
-
         </div>
       `
     });
-    console.log('CONTACT RESEND DATA:', data);
-    console.log('CONTACT RESEND ERROR:', error);
+    console.log('ENQUIRY RESEND DATA:', data);
+    console.log('ENQUIRY RESEND ERROR:', error);
 
     if (error) {
       console.error('Resend enquiry error:', error);
@@ -227,8 +224,13 @@ app.post('/api/enquiryForm', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
+// Run app.listen only in local development, not on Vercel
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Export Express app for Vercel Serverless
+export default app;
